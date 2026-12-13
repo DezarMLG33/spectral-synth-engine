@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/Users/User/Documents/aplicacion rea/spectral/core/build_test/cmake_install.cmake",
-		"C:/Users/User/Documents/aplicacion rea/spectral/core/build_test/tests/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

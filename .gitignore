@@ -1,12 +1,26 @@
 ﻿# Build artifacts (no subir binarios compilados)
-spectral/core/build/
-spectral/core/**/build/
+**/build*/
+**/build*/
+spectral/core/build*/
+spectral/core/build*/
+build*/
 *.obj
 *.exe
 *.dll
 *.a
 *.lib
 *.pdb
+*.ninja
+*.ninja_deps
+*.ninja_log
+
+# Backups y copias de trabajo
+spectral/backup/
+spectral/core_backup_v1.zip
+*.zip
+
+# Audio de pruebas y renders temporales
+*.wav
 
 # IDE / Editor
 .vscode/
@@ -18,7 +32,7 @@ spectral/core/**/build/
 Thumbs.db
 .DS_Store
 
-# Referencias externas y proyectos ajenos (no forman parte del sintetizador)
+# Referencias externas y proyectos ajenos
 vital-upstream/
 awesome-llm-apps/
 cuaderno-produccion-musical/

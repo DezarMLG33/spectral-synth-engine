@@ -7,45 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] — Development (Phase 5)
+## [Unreleased] — Development (Post-v1.0)
 
 ### Added
-- **Documentation** (`docs/`):
-  - `README.md` — Project overview, quick start, architecture summary
-  - `SOURCE_CODE_AUDIT.md` — Complete Vital source audit, Class A–E reusability classification
-  - `ARCHITECTURE.md` — System architecture, processor graph, SIMD data flow, voice/global chains
-  - `DSP_ANALYSIS.md` — Deep algorithm analysis: oscillators, 8 filter models, envelopes, LFOs, effects, oversampling
-  - `PRESET_FORMAT.md` — `.vital` JSON schema, version migration, base64 payloads, loading flow
-  - `LICENSE_COMPLIANCE.md` — GPLv3 obligations, trademark restrictions, third-party licenses, commercial paths
-  - `BUILD_GUIDE.md` — Toolchain setup, reference build, engine build, testing pipeline
-  - `TESTING.md` — A/B comparison methodology, test matrix, CI checks
-  - `ROADMAP.md` — Phased development plan, milestones, risk register
-  - `COMPATIBILITY.md` — Preset/parameter/host/platform compatibility matrix
-  - `CHANGELOG.md` — This file
+- None yet — v1.0 is the current stable release
 
-- **Tools** (`tools/`):
-  - `extract_parameters.py` — Parses `synth_parameters.cpp` + `synth_strings.h` → `params/vital_parameters.json` (794 expanded params with metadata, string lookups, module counts)
-  - `verify_params.py` — Validates extracted JSON
-  - `debug_filter.py` — Regex debugging for parameter extraction
-  - `check_filter.py` — Raw filter parameter list inspection
-
-- **Reference Build** (`spectral/upstream_ref/`):
-  - Minimal JUCE shim: `JuceHeader.h` (std namespace aliases, `CriticalSection`, `String`, `MemoryBlock`, leak macros), `tuning.h` (12-TET default)
-  - `test_harness.cpp` — Headless render: initializes `SoundEngine`, loads Saw waveframe, pre-processes 1s silence, triggers A4 (MIDI 69), renders 1.5s, writes `test_ref.wav`
-  - CMake config for MinGW-w64 + Ninja
-  - **Verified working**: Compiles clean, outputs 44.1 kHz stereo WAV (RMS 0.144, peaks at 440/880/1320/1760/2200 Hz)
-
-- **Parameters** (`params/`):
-  - `vital_parameters.json` — 95 base + 6 group lists → 794 expanded parameters with full `ValueDetails` metadata, string lookups (30+), module counts
+### Changed
+- None
 
 ### Fixed
-- **Parameter Extractor Regex**: Handle C++ expressions in min/max/default (`kNumFilterModels - 1.0`, `Distortion::kMinDrive`, `vital::utils::factorial(vital::kNumEffects) - 1`) via constant substitution + `eval()`.
-- **String Lookup Matching**: Fixed regex to accept `strings::kFilterStyleNames` (no `&` prefix) and `nullptr`.
-- **Shim Headers**: Added `<mutex>`, reordered `MidiMessage`/`MidiKeyboardState` to resolve forward declaration order.
-- **Include Paths**: `shim/` must precede `src/` to override `tuning.h`.
+- None
+
+---
+
+## [0.1.0] — 2026-12-13 (Phase 8 Complete)
+
+### Added
+- **Core DSP Engine**: Complete oscillator (wavetable, unison, phase distortion, spectral morph, stack multipliers), 8 filter models (Digital SVF, Ladder, Diode, Dirty, Analog, Sallen-Key, Comb, Formant), envelopes (ADHDSR), LFOs (standard + random), modulation matrix
+- **Effects**: Chorus, Flanger, Phaser, EQ, Reverb, Delay, Distortion (6 modes), Compressor (single-band + multiband with Linkwitz-Riley crossovers)
+- **Vocal Tract**: Physical modelling of vocal tract with formant resonators, vowel morphing (A/E/I/O/U), tract length, nasal coupling, lip rounding
+- **Preset Loader**: `.vital` JSON parsing, base64 PCM16 sample decode, version migration, parameter/modulation/wavetable/LFO/sample application
+- **CLI Renderer** (`spectral_render`): Load presets, trigger MIDI notes, render to WAV (16-bit PCM stereo)
+- **C API** (`c_api.h/cpp`): Stable C interface + C++ RAII wrapper (`Engine` class) for integration from other languages
+- **Benchmark** (`spectral_benchmark`): Performance measurement at 44.1/48/96 kHz with 1×/2×/4×/8× oversampling
+- **Test preset**: `spectral/core/tests/test_preset_simple.vital` for loader validation
+
+### Changed
+- `linkwitz_riley_filter.h/cpp`: Rewritten to match Vital's `Processor` interface (4th-order crossover for multiband compressor)
+- `preset_loader.cpp`: Completed stubs (`migratePreset`, `applyWavetables`, `applyLFOs`)
+- `sound_engine.h`: Added `getSampleRate()` method
+- `CMakeLists.txt`: Added `vocal_tract.cpp`, `modulation_matrix.cpp`, `c_api.cpp`, `spectral_render`, `spectral_benchmark` targets
+
+### Fixed
+- `vocal_tract.h`: Fixed `kNumSections`/`kNumFormants` enum/constant conflicts, added missing `a0` member to `FormantResonator`
+- `compressor.cpp`: Fixed `poly_cmp_gt` → `poly_gt`, fixed `Processor` interface compliance (`clone`, `processWithInput`, `reset`, `numInputs`, `numOutputs`, `input`, `output`)
 
 ### Removed
-- None (all new project)
+- None
+
+### Performance
+- **RTF**: 0.02x at 44.1 kHz 1× (48× real-time), 0.16x at 44.1 kHz 8×, 0.01x at 96 kHz 1×
+- **Tests**: 52/52 passing
 
 ---
 

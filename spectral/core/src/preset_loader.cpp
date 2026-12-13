@@ -9,6 +9,7 @@
 #include <vector>
 #include <algorithm>
 #include <cstring>
+#include <cmath>
 
 namespace spectral {
 
@@ -17,6 +18,8 @@ PresetLoader::PresetLoader(SoundEngine* engine) : engine_(engine) {
 }
 
 bool PresetLoader::loadFromFile(const std::string& path) {
+    // Security H1: Reject path traversal attempts
+    if (path.find("..") != std::string::npos) return false;
     std::ifstream file(path, std::ios::binary);
     if (!file.is_open()) return false;
 
@@ -25,6 +28,8 @@ bool PresetLoader::loadFromFile(const std::string& path) {
 }
 
 bool PresetLoader::loadFromJSON(const std::string& json_str) {
+    // Security H3: Reject oversized JSON to prevent OOM / DoS
+    if (json_str.size() > 10 * 1024 * 1024) return false;
     try {
         nlohmann::json data = nlohmann::json::parse(json_str);
 
@@ -67,6 +72,8 @@ void PresetLoader::applySettings(const nlohmann::json& settings) {
     for (auto it = settings.begin(); it != settings.end(); ++it) {
         const std::string& name = it.key();
         float value = it.value().get<float>();
+        // Security M1: Reject NaN / Inf parameter values
+        if (!std::isfinite(value)) continue;
         engine_->setParameter(name, value);
     }
 }

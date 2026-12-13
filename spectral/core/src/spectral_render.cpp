@@ -41,6 +41,9 @@ static bool writeWav(const std::string& path,
                      int sample_rate,
                      const std::vector<float>& left,
                      const std::vector<float>& right) {
+    // Security H2: Reject path traversal attempts in output path
+    if (path.find("..") != std::string::npos) return false;
+
     size_t num_samples = left.size();
     if (num_samples != right.size()) return false;
 
@@ -180,7 +183,7 @@ int main(int argc, char** argv) {
         // We use lane 0 (left) and lane 1 (right) of the first stereo voice
         const spectral::poly_float* out = engine.output(0)->data();
         for (int f = 0; f < frames_this_block; ++f) {
-            float samples[4];
+            alignas(16) float samples[4];
             spectral::poly_store(samples, out[f]);
             left.push_back(samples[0]);
             right.push_back(samples[1]);

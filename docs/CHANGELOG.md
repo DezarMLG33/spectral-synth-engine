@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — Security Patches
+
+### Fixed
+- **Security H1**: Path traversal in preset file loading (`preset_loader.cpp`) — reject paths containing `..`
+- **Security H2**: Path traversal in WAV output path (`spectral_render.cpp`) — reject paths containing `..`
+- **Security H3**: Oversized JSON rejection in preset loader (`preset_loader.cpp`) — 10 MB max to prevent OOM/DoS
+- **Security M1**: NaN / Inf parameter validation in `applySettings` (`preset_loader.cpp`) — reject non-finite float values
+- **Security M3**: SIMD alignment fix in CLI renderer (`spectral_render.cpp`) — `alignas(16)` on stack buffer for `_mm_store_ps`
+
+### Security
+- Added path traversal guards to preset input and WAV output paths
+- Added JSON size limit to prevent memory exhaustion attacks
+- Added finite-value validation for all preset parameters
+- Fixed SIMD stack buffer alignment to prevent alignment fault crashes
+
+---
+
 ## [Unreleased] — Development (Post-v1.0)
 
 ### Added

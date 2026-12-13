@@ -1,0 +1,41 @@
+---
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-type-union-access,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -readability-uppercase-literal-suffix,
+  -bugprone-easily-swappable-parameters,
+  -performance-enum-size,
+  -hicpp-avoid-magic-numbers,
+  -hicpp-signed-bitwise
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*'
+AnalyzeTemporaryDtors: false
+FormatStyle: file
+CheckOptions:
+  - key: readability-identifier-length.MinimumSymbolLength
+    value: '2'
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: 'i|j|k|x|y|z|n|m|f|sr|os|idx|ptr'
+  - key: modernize-loop-convert.MinConfidence
+    value: '0.8'
+  - key: modernize-use-nullptr.NullMacros
+    value: 'NULL'
+  - key: cppcoreguidelines-pro-bounds-pointer-arithmetic.IncludeStyle
+    value: 'cstyle'
+  - key: cppcoreguidelines-pro-type-member-init.IgnoreArrays
+    value: 'true'
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: 'poly_float;poly_int;poly_uint;FilterState;FilterValues'
+...

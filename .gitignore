@@ -1,0 +1,29 @@
+﻿# Build artifacts (no subir binarios compilados)
+spectral/core/build/
+spectral/core/**/build/
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+*.pdb
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Referencias externas y proyectos ajenos (no forman parte del sintetizador)
+vital-upstream/
+awesome-llm-apps/
+cuaderno-produccion-musical/
+spectral-synth-engine-backup/
+
+# Presets de fábrica reservados (no redistribuir, Fase 8)
+*.vital
+*.vitalbank

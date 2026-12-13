@@ -1,0 +1,105 @@
+test_bare 0 0
+test_simple_waveframe 0 0
+test_direct 0 0
+test_link_only 0 0
+test_osc_ctor 0 0
+test_members 0 0
+test_unique_ptr 0 0
+test_no_poly 0 0
+test_m128 0 0
+test_poly_values 0 0
+test_minimal_osc 0 0
+test_io 0 0
+test_bare2 0 0
+test_output 0 0
+test_output_single 0 0
+test_output_dynamic 0 0
+test_osc_members 0 0
+test_osc_placement 0 0
+test_osc_no_inherit 0 0
+test_plain 0 0
+test_arrays 0 0
+test_no_ctor 0 0
+test_minimal_struct 0 0
+test_with_ptrs 0 0
+test_with_methods 0 0
+test_input 0 0
+test_both_io 0 0
+test_output_array 0 0
+test_waveframe_static 0 0
+test_minimal_osc2 0 0
+test_minimal_osc3 0 0
+test_minimal_osc4 0 0
+test_minimal_osc5 0 0
+test_minimal_osc6 0 0
+test_minimal_osc7 0 0
+test_minimal_osc8 0 0
+test_minimal_osc9 0 0
+test_minimal_osc10 0 0
+test_minimal_osc11 0 0
+test_processor 0 0
+test_wavetable_h 0 0
+test_both 0 0
+test_synth_constants 0 0
+test_synth_osc_h 0 0
+test_waveframe 0 0
+test_headers 0 0
+test_oscillator_main 0 0
+test_full_voice 0 0
+test_simple 0 0
+test_minimal 0 0
+test_audio_compare 0 0
+test_debug_voice 0 0
+---
+test_bare
+test_simple_waveframe
+test_direct
+test_link_only
+test_osc_ctor
+test_members
+test_unique_ptr
+test_no_poly
+test_m128
+test_poly_values
+test_minimal_osc
+test_io
+test_bare2
+test_output
+test_output_single
+test_output_dynamic
+test_osc_members
+test_osc_placement
+test_osc_no_inherit
+test_plain
+test_arrays
+test_no_ctor
+test_minimal_struct
+test_with_ptrs
+test_with_methods
+test_input
+test_both_io
+test_output_array
+test_waveframe_static
+test_minimal_osc2
+test_minimal_osc3
+test_minimal_osc4
+test_minimal_osc5
+test_minimal_osc6
+test_minimal_osc7
+test_minimal_osc8
+test_minimal_osc9
+test_minimal_osc10
+test_minimal_osc11
+test_processor
+test_wavetable_h
+test_both
+test_synth_constants
+test_synth_osc_h
+test_waveframe
+test_headers
+test_oscillator_main
+test_full_voice
+test_simple
+test_minimal
+test_audio_compare
+test_debug_voice

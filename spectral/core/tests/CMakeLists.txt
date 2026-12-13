@@ -1,0 +1,261 @@
+add_executable(test_bare test_bare.cpp)
+target_compile_options(test_bare PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_bare COMMAND test_bare)
+
+add_executable(test_simple_waveframe test_simple_waveframe.cpp)
+target_include_directories(test_simple_waveframe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include ${CMAKE_CURRENT_SOURCE_DIR}/../../vital-upstream/third_party/kissfft ${CMAKE_CURRENT_SOURCE_DIR}/../../vital-upstream/third_party/json)
+target_compile_options(test_simple_waveframe PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_simple_waveframe COMMAND test_simple_waveframe)
+
+add_executable(test_direct test_direct.cpp)
+target_include_directories(test_direct PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include ${CMAKE_CURRENT_SOURCE_DIR}/../../vital-upstream/third_party/kissfft ${CMAKE_CURRENT_SOURCE_DIR}/../../vital-upstream/third_party/json)
+target_compile_options(test_direct PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_direct COMMAND test_direct)
+
+add_executable(test_link_only test_link_only.cpp)
+target_link_libraries(test_link_only spectral_core)
+target_compile_options(test_link_only PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_link_only COMMAND test_link_only)
+
+add_executable(test_osc_ctor test_osc_ctor.cpp)
+target_link_libraries(test_osc_ctor spectral_core)
+target_compile_options(test_osc_ctor PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_osc_ctor COMMAND test_osc_ctor)
+
+add_executable(test_members test_members.cpp)
+target_link_libraries(test_members spectral_core)
+target_compile_options(test_members PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_members COMMAND test_members)
+
+add_executable(test_unique_ptr test_unique_ptr.cpp)
+target_link_libraries(test_unique_ptr spectral_core)
+target_compile_options(test_unique_ptr PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_unique_ptr COMMAND test_unique_ptr)
+
+add_executable(test_no_poly test_no_poly.cpp)
+target_compile_options(test_no_poly PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_no_poly COMMAND test_no_poly)
+
+add_executable(test_m128 test_m128.cpp)
+target_compile_options(test_m128 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_m128 COMMAND test_m128)
+
+add_executable(test_poly_values test_poly_values.cpp)
+target_include_directories(test_poly_values PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_poly_values PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_poly_values COMMAND test_poly_values)
+
+add_executable(test_minimal_osc test_minimal_osc.cpp)
+target_include_directories(test_minimal_osc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_minimal_osc COMMAND test_minimal_osc)
+
+add_executable(test_io test_io.cpp)
+target_include_directories(test_io PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_io PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_io COMMAND test_io)
+
+add_executable(test_bare2 test_bare2.cpp)
+target_compile_options(test_bare2 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_bare2 COMMAND test_bare2)
+
+add_executable(test_output test_output.cpp)
+target_include_directories(test_output PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_output PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_output COMMAND test_output)
+
+add_executable(test_output_single test_output_single.cpp)
+target_include_directories(test_output_single PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_output_single PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_output_single COMMAND test_output_single)
+
+add_executable(test_output_dynamic test_output_dynamic.cpp)
+target_include_directories(test_output_dynamic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_output_dynamic PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_output_dynamic COMMAND test_output_dynamic)
+
+add_executable(test_osc_members test_osc_members.cpp)
+target_include_directories(test_osc_members PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_osc_members PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_osc_members COMMAND test_osc_members)
+
+add_executable(test_osc_placement test_osc_placement.cpp)
+target_include_directories(test_osc_placement PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_osc_placement PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_osc_placement spectral_core)
+add_test(NAME test_osc_placement COMMAND test_osc_placement)
+
+add_executable(test_osc_no_inherit test_osc_no_inherit.cpp)
+target_include_directories(test_osc_no_inherit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_osc_no_inherit PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_osc_no_inherit COMMAND test_osc_no_inherit)
+
+add_executable(test_plain test_plain.cpp)
+target_compile_options(test_plain PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_plain COMMAND test_plain)
+
+add_executable(test_arrays test_arrays.cpp)
+target_compile_options(test_arrays PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_arrays COMMAND test_arrays)
+
+add_executable(test_no_ctor test_no_ctor.cpp)
+target_compile_options(test_no_ctor PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_no_ctor COMMAND test_no_ctor)
+
+add_executable(test_minimal_struct test_minimal_struct.cpp)
+target_compile_options(test_minimal_struct PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_minimal_struct COMMAND test_minimal_struct)
+
+add_executable(test_with_ptrs test_with_ptrs.cpp)
+target_compile_options(test_with_ptrs PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_with_ptrs COMMAND test_with_ptrs)
+
+add_executable(test_with_methods test_with_methods.cpp)
+target_compile_options(test_with_methods PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_with_methods COMMAND test_with_methods)
+
+add_executable(test_input test_input.cpp)
+target_include_directories(test_input PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_input PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_input COMMAND test_input)
+
+add_executable(test_both_io test_both_io.cpp)
+target_include_directories(test_both_io PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_both_io PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_both_io COMMAND test_both_io)
+
+add_executable(test_output_array test_output_array.cpp)
+target_include_directories(test_output_array PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_output_array PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_output_array COMMAND test_output_array)
+
+add_executable(test_waveframe_static test_waveframe_static.cpp)
+target_include_directories(test_waveframe_static PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_waveframe_static PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_waveframe_static spectral_core)
+add_test(NAME test_waveframe_static COMMAND test_waveframe_static)
+
+add_executable(test_minimal_osc2 test_minimal_osc2.cpp)
+target_include_directories(test_minimal_osc2 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc2 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc2 spectral_core)
+add_test(NAME test_minimal_osc2 COMMAND test_minimal_osc2)
+
+add_executable(test_minimal_osc3 test_minimal_osc3.cpp)
+target_include_directories(test_minimal_osc3 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc3 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc3 spectral_core)
+add_test(NAME test_minimal_osc3 COMMAND test_minimal_osc3)
+
+add_executable(test_minimal_osc4 test_minimal_osc4.cpp)
+target_include_directories(test_minimal_osc4 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc4 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc4 spectral_core)
+add_test(NAME test_minimal_osc4 COMMAND test_minimal_osc4)
+
+add_executable(test_minimal_osc5 test_minimal_osc5.cpp)
+target_include_directories(test_minimal_osc5 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc5 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc5 spectral_core)
+add_test(NAME test_minimal_osc5 COMMAND test_minimal_osc5)
+
+add_executable(test_minimal_osc6 test_minimal_osc6.cpp)
+target_include_directories(test_minimal_osc6 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc6 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc6 spectral_core)
+add_test(NAME test_minimal_osc6 COMMAND test_minimal_osc6)
+
+add_executable(test_minimal_osc7 test_minimal_osc7.cpp)
+target_include_directories(test_minimal_osc7 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc7 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc7 spectral_core)
+add_test(NAME test_minimal_osc7 COMMAND test_minimal_osc7)
+
+add_executable(test_minimal_osc8 test_minimal_osc8.cpp)
+target_include_directories(test_minimal_osc8 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc8 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc8 spectral_core)
+add_test(NAME test_minimal_osc8 COMMAND test_minimal_osc8)
+
+add_executable(test_minimal_osc9 test_minimal_osc9.cpp)
+target_include_directories(test_minimal_osc9 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc9 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc9 spectral_core)
+add_test(NAME test_minimal_osc9 COMMAND test_minimal_osc9)
+
+add_executable(test_minimal_osc10 test_minimal_osc10.cpp)
+target_include_directories(test_minimal_osc10 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc10 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc10 spectral_core)
+add_test(NAME test_minimal_osc10 COMMAND test_minimal_osc10)
+
+add_executable(test_minimal_osc11 test_minimal_osc11.cpp)
+target_include_directories(test_minimal_osc11 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_minimal_osc11 PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+target_link_libraries(test_minimal_osc11 spectral_core)
+add_test(NAME test_minimal_osc11 COMMAND test_minimal_osc11)
+
+add_executable(test_processor test_processor.cpp)
+target_include_directories(test_processor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_processor PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_processor COMMAND test_processor)
+
+add_executable(test_wavetable_h test_wavetable_h.cpp)
+target_include_directories(test_wavetable_h PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_wavetable_h PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_wavetable_h COMMAND test_wavetable_h)
+
+add_executable(test_both test_both.cpp)
+target_include_directories(test_both PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_both PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_both COMMAND test_both)
+
+add_executable(test_synth_constants test_synth_constants.cpp)
+target_include_directories(test_synth_constants PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_synth_constants PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_synth_constants COMMAND test_synth_constants)
+
+add_executable(test_synth_osc_h test_synth_osc_h.cpp)
+target_include_directories(test_synth_osc_h PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_compile_options(test_synth_osc_h PRIVATE -O2 -fno-fast-math -msse2 -msse4.1)
+add_test(NAME test_synth_osc_h COMMAND test_synth_osc_h)
+
+add_executable(test_waveframe test_waveframe.cpp)
+target_link_libraries(test_waveframe spectral_core)
+target_compile_options(test_waveframe PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_waveframe COMMAND test_waveframe)
+
+add_executable(test_headers test_headers.cpp)
+target_link_libraries(test_headers spectral_core)
+target_compile_options(test_headers PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_headers COMMAND test_headers)
+
+add_executable(test_oscillator_main test_oscillator_main.cpp)
+target_link_libraries(test_oscillator_main spectral_core)
+target_compile_options(test_oscillator_main PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_oscillator_main COMMAND test_oscillator_main)
+
+add_executable(test_full_voice test_full_voice.cpp)
+target_link_libraries(test_full_voice spectral_core)
+target_compile_options(test_full_voice PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_full_voice COMMAND test_full_voice)
+
+add_executable(test_simple test_simple.cpp)
+target_link_libraries(test_simple spectral_core)
+target_compile_options(test_simple PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_simple COMMAND test_simple)
+
+add_executable(test_minimal test_minimal.cpp)
+target_link_libraries(test_minimal spectral_core)
+target_compile_options(test_minimal PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_minimal COMMAND test_minimal)
+
+add_executable(test_audio_compare test_audio_compare.cpp)
+target_link_libraries(test_audio_compare spectral_core)
+target_compile_options(test_audio_compare PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_audio_compare COMMAND test_audio_compare)
+
+add_executable(test_debug_voice test_debug_voice.cpp)
+target_link_libraries(test_debug_voice spectral_core)
+target_compile_options(test_debug_voice PRIVATE -O2 -fno-fast-math)
+add_test(NAME test_debug_voice COMMAND test_debug_voice)

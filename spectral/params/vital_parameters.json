@@ -1,0 +1,154 @@
+{
+  "expanded_parameters": [
+    {
+      "name": "volume",
+      "min": -80.0,
+      "max": 0.0,
+      "default": 0.0,
+      "value_scale": "db",
+      "display_units": "dB",
+      "display_name": "Volume",
+      "string_lookup": []
+    },
+    {
+      "name": "osc_1_on",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Osc 1 On",
+      "string_lookup": ["Off", "On"]
+    },
+    {
+      "name": "osc_1_level",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7071067811865475,
+      "value_scale": "quadratic",
+      "display_units": "",
+      "display_name": "Osc 1 Level",
+      "string_lookup": []
+    },
+    {
+      "name": "osc_1_wavetable",
+      "min": 0.0,
+      "max": 5.0,
+      "default": 0.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Osc 1 Wavetable",
+      "string_lookup": ["Sin", "Saturated Sin", "Triangle", "Square", "Pulse", "Saw"]
+    },
+    {
+      "name": "filter_1_on",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Filter 1 On",
+      "string_lookup": ["Off", "On"]
+    },
+    {
+      "name": "filter_1_cutoff",
+      "min": 8.0,
+      "max": 136.0,
+      "default": 60.0,
+      "value_scale": "pitch",
+      "display_units": "semitones",
+      "display_name": "Filter 1 Cutoff",
+      "string_lookup": []
+    },
+    {
+      "name": "filter_1_resonance",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "value_scale": "quadratic",
+      "display_units": "",
+      "display_name": "Filter 1 Resonance",
+      "string_lookup": []
+    },
+    {
+      "name": "filter_1_osc1_input",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Filter 1 Osc 1 Input",
+      "string_lookup": ["Off", "On"]
+    },
+    {
+      "name": "env_1_attack",
+      "min": 0.0,
+      "max": 2.37842,
+      "default": 0.15,
+      "value_scale": "quartic",
+      "display_units": "s",
+      "display_name": "Env 1 Attack",
+      "string_lookup": []
+    },
+    {
+      "name": "env_1_decay",
+      "min": 0.0,
+      "max": 2.37842,
+      "default": 1.0,
+      "value_scale": "quartic",
+      "display_units": "s",
+      "display_name": "Env 1 Decay",
+      "string_lookup": []
+    },
+    {
+      "name": "env_1_sustain",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Env 1 Sustain",
+      "string_lookup": []
+    },
+    {
+      "name": "env_1_release",
+      "min": 0.0,
+      "max": 2.37842,
+      "default": 0.55,
+      "value_scale": "quartic",
+      "display_units": "s",
+      "display_name": "Env 1 Release",
+      "string_lookup": []
+    },
+    {
+      "name": "reverb_on",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Reverb On",
+      "string_lookup": ["Off", "On"]
+    },
+    {
+      "name": "reverb_dry_wet",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "value_scale": "linear",
+      "display_units": "",
+      "display_name": "Reverb Dry/Wet",
+      "string_lookup": []
+    },
+    {
+      "name": "reverb_decay_time",
+      "min": 0.0,
+      "max": 10.0,
+      "default": 1.0,
+      "value_scale": "linear",
+      "display_units": "s",
+      "display_name": "Reverb Decay",
+      "string_lookup": []
+    }
+  ]
+}

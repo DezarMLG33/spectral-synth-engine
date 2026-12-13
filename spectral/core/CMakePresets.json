@@ -1,0 +1,131 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Default Config (Release)",
+      "description": "Release build with MinGW-w64 GCC 16.2",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_STANDARD": "17",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_CXX_EXTENSIONS": "OFF",
+        "CMAKE_CXX_FLAGS": "-msse2 -msse4.1 -fno-fast-math",
+        "CMAKE_CXX_FLAGS_RELEASE": "-O2 -DNDEBUG",
+        "BUILD_TESTS": "ON"
+      },
+      "environment": {
+        "PATH": "C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin;C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/Kitware.CMake_Microsoft.Winget.Source_8wekyb3d8bbwe/CMake/bin;C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/Ninja-build.Ninja_Microsoft.Winget.Source_8wekyb3d8bbwe"
+      }
+    },
+    {
+      "name": "debug",
+      "inherits": "default",
+      "displayName": "Debug Config",
+      "description": "Debug build with symbols and sanitizers",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS_DEBUG": "-O0 -g -fno-omit-frame-pointer -fsanitize=undefined -fno-fast-math",
+        "CMAKE_CXX_FLAGS": "-msse2 -msse4.1 -fno-fast-math"
+      }
+    },
+    {
+      "name": "release-lto",
+      "inherits": "default",
+      "displayName": "Release with LTO",
+      "description": "Release build with link-time optimization",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_FLAGS_RELEASE": "-O2 -DNDEBUG -flto",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON"
+      }
+    },
+    {
+      "name": "coverage",
+      "inherits": "debug",
+      "displayName": "Coverage Build",
+      "description": "Debug build with coverage instrumentation",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS_DEBUG": "-O0 -g -fno-omit-frame-pointer -fprofile-arcs -ftest-coverage -fno-fast-math",
+        "CMAKE_EXE_LINKER_FLAGS": "-fprofile-arcs -ftest-coverage"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "jobs": 2
+    },
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "jobs": 2
+    },
+    {
+      "name": "release-lto",
+      "configurePreset": "release-lto",
+      "jobs": 2
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
+      "jobs": 2
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "output": {"outputOnFailure": true},
+      "execution": {"jobs": 4, "stopOnFailure": false}
+    },
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": {"outputOnFailure": true},
+      "execution": {"jobs": 4, "stopOnFailure": false}
+    },
+    {
+      "name": "full",
+      "configurePreset": "default",
+      "output": {"outputOnFailure": true, "shortProgress": true},
+      "execution": {"jobs": 4, "stopOnFailure": false},
+      "filter": {"include": {"label": ".*"}}
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "ci",
+      "steps": [
+        {"type": "configure", "name": "default"},
+        {"type": "build", "name": "default"},
+        {"type": "test", "name": "default"}
+      ]
+    },
+    {
+      "name": "ci-debug",
+      "steps": [
+        {"type": "configure", "name": "debug"},
+        {"type": "build", "name": "debug"},
+        {"type": "test", "name": "debug"}
+      ]
+    },
+    {
+      "name": "dev",
+      "steps": [
+        {"type": "configure", "name": "default"},
+        {"type": "build", "name": "default"}
+      ]
+    }
+  ]
+}

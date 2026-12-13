@@ -142,12 +142,22 @@ set(CORE_SOURCES
     src/distortion.cpp
     src/compressor.cpp
     src/linkwitz_riley_filter.cpp
+    src/c_api.cpp
 )
 
 add_library(spectral_core STATIC ${CORE_SOURCES})
 
 install(TARGETS spectral_core ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
 install(DIRECTORY include/spectral/ DESTINATION include/spectral FILES_MATCHING PATTERN "*.h")
+
+# ─── CLI renderer ───
+add_executable(spectral_render src/spectral_render.cpp)
+target_link_libraries(spectral_render spectral_core)
+target_include_directories(spectral_render PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${VITAL_KISSFFT}
+    ${VITAL_JSON}
+)
 
 option(SPECTRAL_BUILD_TESTS "Build unit tests" ON)
 if(SPECTRAL_BUILD_TESTS)

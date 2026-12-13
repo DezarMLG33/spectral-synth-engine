@@ -25,6 +25,7 @@ public:
 
     void init(float sample_rate, int max_polyphony = 32);
     void setSampleRate(float sr);
+    float getSampleRate() const { return sample_rate; }
     void setOversampleAmount(int amt);
     void checkOversampling();
     void setBpm(float bpm);

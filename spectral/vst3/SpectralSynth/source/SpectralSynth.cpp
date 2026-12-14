@@ -28,6 +28,24 @@ namespace Steinberg {
 namespace Vst {
 
 //------------------------------------------------------------------------------
+// ASCII case-insensitive compare (portable; avoids platform-specific _stricmp)
+//------------------------------------------------------------------------------
+static bool asciiEqualsIgnoreCase(const char* a, const char* b)
+{
+    if (!a || !b) return false;
+    while (*a && *b) {
+        const unsigned char ca = static_cast<unsigned char>(*a);
+        const unsigned char cb = static_cast<unsigned char>(*b);
+        const unsigned char la = (ca >= 'A' && ca <= 'Z') ? static_cast<unsigned char>(ca + 32) : ca;
+        const unsigned char lb = (cb >= 'A' && cb <= 'Z') ? static_cast<unsigned char>(cb + 32) : cb;
+        if (la != lb) return false;
+        ++a;
+        ++b;
+    }
+    return *a == '\0' && *b == '\0';
+}
+
+//------------------------------------------------------------------------------
 // SpectralSynth constructor
 //------------------------------------------------------------------------------
 SpectralSynth::SpectralSynth()
@@ -189,13 +207,18 @@ tresult PLUGIN_API SpectralSynth::process(ProcessData& data)
     // Process MIDI events
     processMidiEvents(data, data.numSamples);
 
-    // Get output buffers
+    // Get output buffers.
+    // Hosts legitimately call process() with zero audio buffers / zero samples purely to
+    // flush parameter changes (VST3 "parameters flush"). That is a valid call: succeed
+    // without touching audio.
     AudioBusBuffers* outBuffers = data.outputs;
-    if (!outBuffers || outBuffers[0].numChannels < 2) {
-        return kResultFalse;
+    if (!outBuffers || data.numOutputs <= 0 || data.numSamples <= 0 ||
+        outBuffers[0].numChannels <= 0 || !outBuffers[0].channelBuffers32) {
+        return kResultOk;
     }
 
     float** outChannels = outBuffers[0].channelBuffers32;
+    const int32 outChannelCount = std::min<int32>(2, outBuffers[0].numChannels);
     int32 numSamples = data.numSamples;
 
     // Process in chunks of blockSize_ (max 256)
@@ -220,7 +243,9 @@ tresult PLUGIN_API SpectralSynth::process(ProcessData& data)
         for (int i = 0; i < chunkSize; ++i) {
             spectral::poly_store(samples, src[i]);
             outChannels[0][framesProcessed + i] = samples[0]; // Left
-            outChannels[1][framesProcessed + i] = samples[1]; // Right
+            if (outChannelCount > 1) {
+                outChannels[1][framesProcessed + i] = samples[1]; // Right
+            }
         }
 
         framesProcessed += chunkSize;
@@ -484,9 +509,28 @@ tresult PLUGIN_API SpectralSynth::getParamValueByString(ParamID tag, TChar* stri
     char buf[128];
     Steinberg::UString(string, -1).toAscii(buf, 128);
 
+    const int paramIndex = static_cast<int>(tag);
+
+    // Discrete parameters are displayed as text by getParamStringByValue; accept that
+    // text back so normalized <-> string conversion round-trips.
+    if (tag == kParamOsc1On || tag == kParamFilter1On || tag == kParamFilter1Osc1Input ||
+        tag == kParamReverbOn) {
+        if (asciiEqualsIgnoreCase(buf, "On"))  { valueNormalized = 1.0; return kResultOk; }
+        if (asciiEqualsIgnoreCase(buf, "Off")) { valueNormalized = 0.0; return kResultOk; }
+    }
+    if (tag == kParamOsc1Wavetable) {
+        static const char* waves[] = {"Sin", "Sat Sin", "Tri", "Sq", "Pulse", "Saw"};
+        for (int i = 0; i < 6; ++i) {
+            if (asciiEqualsIgnoreCase(buf, waves[i])) {
+                valueNormalized = plainToNormalized(paramIndex, static_cast<float>(i));
+                return kResultOk;
+            }
+        }
+    }
+
     float plain = 0.0f;
     if (sscanf(buf, "%f", &plain) == 1) {
-        valueNormalized = plainToNormalized(static_cast<int>(tag), plain);
+        valueNormalized = plainToNormalized(paramIndex, plain);
         return kResultOk;
     }
     return kResultFalse;

@@ -1,8 +1,0 @@
-//==============================================================================
-// SpectralSynth.def — Windows DLL exports for VST3
-//
-// Required for Windows builds to export the VST3 plugin factory functions.
-//==============================================================================
-
-EXPORTS
-    GetPluginFactory = _GetPluginFactory@0

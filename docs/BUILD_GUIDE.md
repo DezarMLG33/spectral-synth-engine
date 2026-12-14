@@ -200,6 +200,13 @@ The VST3 plugin is built as a **standalone CMake project** in `spectral/vst3/Spe
 
 #### Build Steps
 
+> **Critical**: this project **must** be configured with the `Ninja Multi-Config` generator.
+> The VST3 SDK's bundle logic (`SMTG_AddSMTGLibrary.cmake`) iterates `CMAKE_CONFIGURATION_TYPES`,
+> which is **empty** under single-config Ninja. With plain `Ninja` the linked DLL is written to
+> `build/VST3/Spectral Synth.vst3` (a file) while the bundle scaffold
+> `build/VST3/Release/Spectral Synth.vst3/Contents/x86_64-win/` is never populated — producing a
+> bundle that hosts cannot load. `Ninja Multi-Config` fixes this at the source.
+
 ```powershell
 # Setup PATH (PowerShell)
 $env:PATH = "C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin;C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\Kitware.CMake_Microsoft.Winget.Source_8wekyb3d8bbwe\CMake\bin;C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\Ninja-build.Ninja_Microsoft.Winget.Source_8wekyb3d8bbwe;" + $env:PATH
@@ -207,32 +214,63 @@ $env:PATH = "C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders
 # Set VST3 SDK root
 $env:VST3_SDK_ROOT = "C:\Users\User\Downloads\vst-sdk_3.8.1_build-84_2026-08-11\VST_SDK\vst3sdk"
 
-# Configure
+# Configure with the MULTI-CONFIG generator (required)
 cd spectral\vst3\SpectralSynth
-cmake -G Ninja -B build `
+if (Test-Path build) { Remove-Item -Recurse -Force build }
+cmake -G "Ninja Multi-Config" -B build `
   -DCMAKE_CXX_COMPILER="C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/g++.exe" `
   -DCMAKE_BUILD_TYPE=Release `
   -DVST3_SDK_ROOT=$env:VST3_SDK_ROOT
 
-# Build
-cmake --build build --config Release -j2
+# Build ONLY the plugin target.
+# Do not run a bare `cmake --build`: the SDK's validator target fails on MinGW
+# (undefined reference to WinMain). Building `SpectralSynth` also builds the SDK libs it needs.
+cmake --build build --config Release --target SpectralSynth -j2
 
-# Output: build/VST3/Release/Spectral Synth.vst3/
+# Output: build/VST3/Release/Spectral Synth.vst3/Contents/x86_64-win/Spectral Synth.vst3  (PE32+ DLL)
 ```
 
 #### MinGW-Specific Notes
 - Add `SMTG_ALIGNED_ALLOC_USE_POSIX_MEMALIGN=1` compile definition
 - Patch SDK `alignedalloc.h` to use `_aligned_malloc` on MinGW
 - Link SDK static libs explicitly after `smtg_add_vst3plugin`: `sdk`, `sdk_common`, `pluginterfaces`, `base`
+- **Statically link the MinGW runtime** (`-static -static-libgcc -static-libstdc++`). Without this the
+  DLL imports `libwinpthread-1.dll` (and possibly other MinGW runtime DLLs) which a host such as
+  FL Studio cannot resolve → silent load failure. After the static link, the only imports are Windows
+  system DLLs (`KERNEL32.dll`, `USER32.dll`, `ole32.dll`, and the UCRT `api-ms-win-crt-*` API sets).
+- The UCRT `api-ms-win-crt-private-l1-1-0.dll` import is expected; Windows resolves it through the
+  API-set loader even though no such file exists in `System32`.
+
+#### Verify the built bundle
+```powershell
+# The bundle must contain the DLL, not be an empty scaffold
+$bundle = "build\VST3\Release\Spectral Synth.vst3"
+Get-ChildItem $bundle -Recurse | ForEach-Object { $_.FullName }
+
+# Confirm no MinGW runtime DLLs are imported (should list only Windows system DLLs)
+$dll = "$bundle\Contents\x86_64-win\Spectral Synth.vst3"
+objdump -p $dll | Select-String "DLL Name:"
+
+# Confirm the factory export exists
+objdump -p $dll | Select-String "GetPluginFactory"
+```
 
 #### Install to FL Studio
-```powershell
-# Copy to FL Studio VST3 scan path
-$flPath = "$env:APPDATA\Image-Line\FL Studio\Plugins\VST3\"
-New-Item -ItemType Directory -Force -Path $flPath
-Copy-Item -Path "build\VST3\Release\Spectral Synth.vst3" -Destination $flPath -Recurse -Force
+The canonical, host-agnostic VST3 location is `C:\Program Files\Common Files\VST3`, which every VST3
+host (including FL Studio) scans by default. Writing there requires elevation. Alternatively copy into
+FL Studio's own `Plugins\VST3` folder inside the FL installation directory.
 
-# Then rescan plugins in FL Studio: Options → Manage Plugins → "Find More Plugins"
+```powershell
+# Option A — system-wide (recommended; needs admin/UAC)
+$dest = "C:\Program Files\Common Files\VST3\Spectral Synth.vst3"
+Start-Process -Verb RunAs -FilePath "cmd.exe" `
+  -ArgumentList "/c robocopy `"$(Resolve-Path 'build\VST3\Release\Spectral Synth.vst3')`" `"$dest`" /E /IS /IT & exit 0" -Wait
+
+# Option B — FL Studio's own scan folder (path example, adjust to your install)
+#   <FL install>\Plugins\VST3\Spectral Synth.vst3
+
+# Then in FL Studio: Options → Manage Plugins → "Find installed plugins" / rescan.
+# The plugin appears as "Spectral Synth" (VST3).
 ```
 
 #### Architecture
@@ -253,6 +291,10 @@ Copy-Item -Path "build\VST3\Release\Spectral Synth.vst3" -Destination $flPath -R
 | `kissfft` undefined reference | Include `third_party/kissfft/` in target include dirs |
 | `JUCE` types undefined | Ensure `shim/JuceHeader.h` is included before any synthesis headers |
 | Parameter defaults wrong | Re-run `python tools/extract_parameters.py` after upstream changes |
+| VST3 bundle is empty / `Contents/x86_64-win` has no DLL | Configure with `-G "Ninja Multi-Config"`, not plain `Ninja` (see VST3 section) |
+| Plugin not listed in FL Studio / fails to load silently | Missing `libwinpthread-1.dll` — statically link the MinGW runtime (`-static -static-libgcc -static-libstdc++`) and rebuild |
+| `cmake --build` fails on `validator.exe` (`WinMain`) | Build only the plugin: `cmake --build build --config Release --target SpectralSynth` |
+| `CMakeLists.txt` error: SDK requires CMake ≥ 3.25 | Upgrade CMake; the 3.8.1 SDK needs 3.25+ |
 
 ---
 

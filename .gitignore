@@ -25,6 +25,7 @@ spectral/core_backup_v1.zip
 # IDE / Editor
 .vscode/
 .idea/
+.vs/
 *.swp
 *~
 

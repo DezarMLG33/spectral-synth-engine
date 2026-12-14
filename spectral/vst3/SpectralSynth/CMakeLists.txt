@@ -33,7 +33,10 @@ endif()
 if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options(-Wall -Wextra -Wpedantic -Werror=return-type -Wno-unused-parameter)
     add_compile_options(-msse2 -msse4.1)
-    add_link_options(-static-libgcc -static-libstdc++ -Wl,--no-undefined)
+    # Statically link all MinGW runtime DLLs (libgcc, libstdc++, libwinpthread)
+    # so the plugin is self-contained and loads on hosts that do not ship the
+    # MinGW runtime on PATH (e.g. FL Studio). Only Windows system DLLs remain.
+    add_link_options(-static -static-libgcc -static-libstdc++ -Wl,--no-undefined)
 endif()
 
 # Disable all SDK examples and optional components to keep build minimal

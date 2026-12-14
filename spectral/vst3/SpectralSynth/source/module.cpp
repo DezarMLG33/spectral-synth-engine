@@ -1,58 +1,36 @@
 //==============================================================================
-// SpectralSynthPlugin.cpp — VST3 Plugin Factory Entry Point
+// module.cpp — VST3 Plugin Factory Entry Point
 //
-// This file registers the plugin with the VST3 host. It requires the Steinberg
-// VST3 SDK to compile. Replace the include paths and class IDs with actual
-// SDK values once the SDK is available.
-//
-// NOTE: This is a skeleton. Actual VST3 implementation requires the full SDK.
+// Registers the SpectralSynth component using SingleComponentEffect.
+// Uses valid UIDs and Steinberg SDK patterns.
 //==============================================================================
 
 #include "public.sdk/source/main/pluginfactory.h"
-#include "base/source/fstreamer.h"
-#include "pluginterfaces/base/ibstream.h"
+#include "SpectralSynth.h"
+#include "pluginterfaces/base/funknown.h"
 
-// TODO: Replace with actual class IDs from Steinberg VST3 SDK
-// These must be unique GUIDs registered with Steinberg
-#define kSpectralSynthProcessorUID  Steinberg::Vst::PClassInfo::kManyChannel, \
-    Steinberg::Vst::kDefaultVstFlags, \
-    0xABCD1234, 0x5678, 0x9ABC, 0xDEF0, 0x1234, 0x5678, 0x9ABC, 0xDEF0
+// {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+static const Steinberg::FUID kSpectralSynthProcessorUID
+(0xA1B2C3D4, 0xE5F67890, 0xABCDEF12, 0x34567890);
 
-#define kSpectralSynthControllerUID Steinberg::Vst::PClassInfo::kManyChannel, \
-    Steinberg::Vst::kDefaultVstFlags, \
-    0xBCDE2345, 0x6789, 0xABCD, 0xEF01, 0x2345, 0x6789, 0xABCD, 0xEF01
+// {B2C3D4E5-F6A7-8901-BCDE-F23456789012}
+static const Steinberg::FUID kSpectralSynthControllerUID
+(0xB2C3D4E5, 0xF6A78901, 0xBCDEF234, 0x56789012);
 
-#include "SpectralSynthProcessor.h"
-#include "SpectralSynthController.h"
+BEGIN_FACTORY("Spectral Synth Engine",
+              "https://github.com/DezarMLG33/spectral-synth-engine",
+              "mailto:contact@spectralsynth.engine",
+              Steinberg::PFactoryInfo::kNoFlags)
 
-BEGIN_FACTORY_DEF ("Spectral Synth Engine",
-                   "https://github.com/DezarMLG33/spectral-synth-engine",
-                   "mailto:contact@spectralsynth.engine")
-
-    // Plugin processor
-    DEF_CLASS2 (INLINE_UID_FROM_FUID(kSpectralSynthProcessorUID),
-                PClassInfo::kManyChannels,
-                kVstAudioEffectClass,
-                "Spectral Synth",
-                Vst::kDistributable,
-                Vst::PlugType::kInstrument,
-                "Fx",
-                "Spectral Synth Engine",
-                FULL_VERSION_STR,
-                kVstVersionString,
-                Steinberg::Vst::createInstance)
-
-    // Plugin controller
-    DEF_CLASS2 (INLINE_UID_FROM_FUID(kSpectralSynthControllerUID),
-                PClassInfo::kManyChannels,
-                kVstComponentControllerClass,
-                "Spectral Synth Controller",
-                Vst::kDistributable,
-                Vst::PlugType::kInstrument,
-                "Fx",
-                "Spectral Synth Engine",
-                FULL_VERSION_STR,
-                kVstVersionString,
-                Steinberg::Vst::createInstance)
+    // Single component: processor + edit controller combined
+    DEF_CLASS2(INLINE_UID_FROM_FUID(kSpectralSynthProcessorUID),
+               Steinberg::PClassInfo::kManyInstances,
+               kVstAudioEffectClass,
+               "Spectral Synth",
+               Vst::kDistributable,
+               "Fx|Synth",
+               "1.0.0",
+               kVstVersionString,
+               Steinberg::Vst::SpectralSynth::createInstance)
 
 END_FACTORY

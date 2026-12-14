@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **VST3 Bundle Generation**: Configure with `Ninja Multi-Config` so the SDK populates `Contents/x86_64-win/` (single-config Ninja left the bundle empty)
 - **VST3 Runtime Dependencies**: Statically link the MinGW runtime so the DLL no longer imports `libwinpthread-1.dll` (missing on FL Studio hosts)
 - **VST3 Parameter Flush**: `process()` succeeds with no audio buffers / zero samples and supports mono output
-- **VST3 Parameter Text**: `getParamValueByString` parses the `On`/`Off` and wavetable names emitted by `getParamStringByValue`
+- **VST3 Category**: Declare `Instrument|Synth` (was the invalid `Fx|Synth`), so hosts load the plugin as a generator instead of an effect
 - **Verified**: Official VST3 SDK validator reports **47 tests passed, 0 failed** against the installed bundle
 
 ### Security

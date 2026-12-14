@@ -22,13 +22,16 @@ BEGIN_FACTORY("Spectral Synth Engine",
               "mailto:contact@spectralsynth.engine",
               Steinberg::PFactoryInfo::kNoFlags)
 
-    // Single component: processor + edit controller combined
+    // Single component: processor + edit controller combined.
+    // Categorisation matters: hosts (FL Studio included) read the subcategories
+    // to decide "Generator vs Effect". A synthesiser must be "Instrument|Synth";
+    // "Fx|Synth" is not a valid VST3 category and makes hosts load it as an effect.
     DEF_CLASS2(INLINE_UID_FROM_FUID(kSpectralSynthProcessorUID),
                Steinberg::PClassInfo::kManyInstances,
                kVstAudioEffectClass,
                "Spectral Synth",
                Vst::kDistributable,
-               "Fx|Synth",
+               Vst::PlugType::kInstrumentSynth,
                "1.0.0",
                kVstVersionString,
                Steinberg::Vst::SpectralSynth::createInstance)

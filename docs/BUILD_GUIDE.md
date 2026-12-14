@@ -189,13 +189,57 @@ cmake --install build --prefix ../dist
 # Output: dist/include/, dist/lib/
 ```
 
-### VST3 (Future)
-```bash
-# Requires VST3 SDK from Steinberg
-cmake -G Ninja -B build -DSPECTRAL_BUILD_VST3=ON -DVST3_SDK_ROOT=/path/to/VST3_SDK
-cmake --build build --config Release
-# Output: build/SpectralSynth.vst3/
+### VST3 Plugin (Complete — v1.0.0)
+
+The VST3 plugin is built as a **standalone CMake project** in `spectral/vst3/SpectralSynth/` that uses the VST3 SDK's `smtg_add_vst3plugin` macro. It links against `libspectral_core.a` and includes 15 automatable parameters.
+
+#### Prerequisites
+- **VST3 SDK 3.8.1+**: Download from [Steinberg Developer Portal](https://steinbergmedia.net/)
+- Extract to a known path, e.g., `C:\Users\User\Downloads\vst-sdk_3.8.1_build-84_2026-08-11\VST_SDK\vst3sdk`
+- SDK requires CMake ≥ 3.25.0
+
+#### Build Steps
+
+```powershell
+# Setup PATH (PowerShell)
+$env:PATH = "C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin;C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\Kitware.CMake_Microsoft.Winget.Source_8wekyb3d8bbwe\CMake\bin;C:\Users\User\AppData\Local\Microsoft\WinGet\Packages\Ninja-build.Ninja_Microsoft.Winget.Source_8wekyb3d8bbwe;" + $env:PATH
+
+# Set VST3 SDK root
+$env:VST3_SDK_ROOT = "C:\Users\User\Downloads\vst-sdk_3.8.1_build-84_2026-08-11\VST_SDK\vst3sdk"
+
+# Configure
+cd spectral\vst3\SpectralSynth
+cmake -G Ninja -B build `
+  -DCMAKE_CXX_COMPILER="C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/g++.exe" `
+  -DCMAKE_BUILD_TYPE=Release `
+  -DVST3_SDK_ROOT=$env:VST3_SDK_ROOT
+
+# Build
+cmake --build build --config Release -j2
+
+# Output: build/VST3/Release/Spectral Synth.vst3/
 ```
+
+#### MinGW-Specific Notes
+- Add `SMTG_ALIGNED_ALLOC_USE_POSIX_MEMALIGN=1` compile definition
+- Patch SDK `alignedalloc.h` to use `_aligned_malloc` on MinGW
+- Link SDK static libs explicitly after `smtg_add_vst3plugin`: `sdk`, `sdk_common`, `pluginterfaces`, `base`
+
+#### Install to FL Studio
+```powershell
+# Copy to FL Studio VST3 scan path
+$flPath = "$env:APPDATA\Image-Line\FL Studio\Plugins\VST3\"
+New-Item -ItemType Directory -Force -Path $flPath
+Copy-Item -Path "build\VST3\Release\Spectral Synth.vst3" -Destination $flPath -Recurse -Force
+
+# Then rescan plugins in FL Studio: Options → Manage Plugins → "Find More Plugins"
+```
+
+#### Architecture
+- **Class**: `SpectralSynth` inherits `Steinberg::Vst::SingleComponentEffect`
+- **Parameters**: 15 (master_tuning, master_volume, filter_type, filter_cutoff, filter_resonance, filter_drive, filter_keytrack, filter_on, fx_delay_mix, fx_reverb_mix, fx_chorus_mix, fx_phaser_mix, fx_distortion_mix, fx_distortion_type, fx_compressor_mix)
+- **Audio I/O**: Stereo in/out, 32 voices, kSample32 only
+- **Resources**: Loads `vital_parameters.json` from module directory via `getModuleDirectory()`
 
 ---
 

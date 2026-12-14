@@ -1,7 +1,7 @@
 # Roadmap — Spectral Synth Engine
 
-**Current Phase**: 7/6 — Filter Integration Complete; Moving to Modulation & Effects  
-**Last Updated**: 2026-12-11
+**Current Phase**: **v1.0.0 Released** — All Core Phases Complete (1–8)  
+**Last Updated**: 2026-12-14
 
 ---
 
@@ -15,8 +15,8 @@
 | 4 | Code Analysis | ✅ Done | 2026-12-07 |
 | 5 | Engine Implementation | ✅ Done | 2026-12-10 |
 | 6 | Filter Integration | ✅ Done | 2026-12-11 |
-| 7 | Modulation & Effects | 🔄 **In Progress** | 2027-Q1 |
-| 8 | Validation & Delivery | ⏳ Pending | 2027-Q2 |
+| 7 | Modulation & Effects | ✅ Done | 2026-12-13 |
+| 8 | Validation & Delivery | ✅ Done | 2026-12-14 |
 
 ---
 
@@ -126,7 +126,7 @@
 - [x] Benchmarks at 44.1/48/96 kHz, 1×/2×/4×/8× oversampling (`docs/BENCHMARK_RESULTS.md`)
 - [x] C API + C++ RAII wrapper (`spectral/core/include/spectral/c_api.h`)
 - [x] Standalone CLI renderer (`spectral_render`) — renders WAV, RTF 0.02x
-- [ ] VST3 wrapper (requires Steinberg VST3 SDK license — post-v1.0)
+- [x] **VST3 wrapper** — `SingleComponentEffect` with 15 parameters, MinGW build, FL Studio tested
 - [ ] WebAssembly demo (Emscripten + WebAudio — post-v1.0)
 
 ### 8.3 Documentation & Release (Milestone 8C)
@@ -153,19 +153,18 @@
 | Documentation (13 docs) | ✅ Complete |
 | Unit Tests (52/52) | ✅ Passing |
 | GitHub Repository | ✅ Published |
-| VST3 Wrapper | ⏳ Post-v1.0 (needs SDK license) |
+| VST3 Wrapper | ✅ Complete (MinGW, 15 params, FL Studio) |
 | WebAssembly Demo | ⏳ Post-v1.0 |
 
 ---
 
 ## 🎯 Post-v1.0 Enhancements
 
-1. **VST3 Wrapper** — Requires Steinberg VST3 SDK license
+1. **GitHub Release** — Binaries + source distribution (manual, needs `gh auth login`)
 2. **WebAssembly Demo** — Emscripten + WebAudio
 3. **AUv3 / CLAP** — Additional plugin formats
-4. **GitHub Release** — Binaries + source distribution
-5. **Example presets** — Original presets (not Vital factory)
-6. **A/B comparison suite** — Against Vital reference build
+4. **Example presets** — Original presets (not Vital factory)
+5. **A/B comparison suite** — Against Vital reference build
 
 ---
 

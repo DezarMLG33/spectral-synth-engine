@@ -7,20 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] — Security Patches
+## [1.0.0] — 2026-12-14
+
+### Added
+- **VST3 Plugin**: Complete `SingleComponentEffect` wrapper (`spectral/vst3/SpectralSynth/`) with 15 automatable parameters
+- **FL Studio Integration**: Built `.vst3` bundle installs to `AppData\Image-Line\FL Studio\Plugins\VST3\`
+- **Parameter Automation**: Master tuning/volume, filter (type, cutoff, resonance, drive, keytrack, on/off), effects (delay, reverb, chorus, phaser, distortion, compressor mix + type)
+- **Module-Relative Resource Loading**: `getModuleDirectory()` loads `vital_parameters.json` without hardcoded paths
+- **MinGW-w64 Build Support**: Aligned alloc workaround, SDK libs linked explicitly
+
+### Changed
+- **Security Patches** (from commit `73cf563`): 5 fixes (H1, H2, H3, M1, M3) — path traversal, JSON size limit, NaN/Inf validation, SIMD alignment
+- **VST3 SDK Integration**: Uses `smtg_add_vst3plugin` macro with SDK 3.8.1, `add_subdirectory` approach
+- **Factory Registration**: Valid FUIDs via `BEGIN_FACTORY`/`DEF_CLASS2` macros in `module.cpp`
 
 ### Fixed
-- **Security H1**: Path traversal in preset file loading (`preset_loader.cpp`) — reject paths containing `..`
-- **Security H2**: Path traversal in WAV output path (`spectral_render.cpp`) — reject paths containing `..`
-- **Security H3**: Oversized JSON rejection in preset loader (`preset_loader.cpp`) — 10 MB max to prevent OOM/DoS
-- **Security M1**: NaN / Inf parameter validation in `applySettings` (`preset_loader.cpp`) — reject non-finite float values
-- **Security M3**: SIMD alignment fix in CLI renderer (`spectral_render.cpp`) — `alignas(16)` on stack buffer for `_mm_store_ps`
+- **VST3 API Compliance**: `ParamID` enum base type, `setBusArrangements` signature, `getParamNormalized` return type, `getComponentState` override removed, string handling with `UString`, `ProcessContext` member names, MIDI event fields
 
 ### Security
-- Added path traversal guards to preset input and WAV output paths
-- Added JSON size limit to prevent memory exhaustion attacks
-- Added finite-value validation for all preset parameters
-- Fixed SIMD stack buffer alignment to prevent alignment fault crashes
+- Path traversal guards on preset input and WAV output paths
+- JSON size limit (10 MB) to prevent memory exhaustion
+- Finite-value validation for all preset parameters
+- SIMD stack buffer alignment (`alignas(16)`) to prevent alignment faults
 
 ---
 

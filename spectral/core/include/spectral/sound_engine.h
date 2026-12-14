@@ -62,6 +62,9 @@ public:
     bool loadPreset(const std::string& path);
     bool loadPresetFromJSON(const std::string& json_str);
 
+    // Load parameter definitions from a JSON file (for VST3 plugin where working dir differs)
+    bool loadParameters(const std::string& path);
+
     int getActiveVoiceCount() const { return voice_handler.getActiveVoiceCount(); }
     double getCurrentTime() const { return current_time; }
 

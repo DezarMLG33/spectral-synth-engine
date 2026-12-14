@@ -135,4 +135,12 @@ bool SoundEngine::loadPresetFromJSON(const std::string& json_str) {
     return preset_loader->loadFromJSON(json_str);
 }
 
+bool SoundEngine::loadParameters(const std::string& path) {
+    if (!param_registry.loadFromFile(path)) {
+        return false;
+    }
+    param_registry.createControls(controls);
+    return true;
+}
+
 } // namespace spectral

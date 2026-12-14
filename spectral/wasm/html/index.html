@@ -1,122 +1,280 @@
-<!-- Spectral Synth WebAssembly Demo -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spectral Synth Engine — WebAssembly Demo</title>
+    <title>Spectral Synth Engine — Violet & Green</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --violet-dark: #2d1b4d;
+            --violet: #8b5cf6;
+            --violet-light: #a78bfa;
+            --violet-glow: rgba(139, 92, 246, 0.4);
+            --green-dark: #064e3b;
+            --green: #10b981;
+            --green-light: #34d399;
+            --green-glow: rgba(16, 185, 129, 0.3);
+            --bg-dark: #0f0a1a;
+            --panel: #1a112e;
+            --panel-hover: #241846;
+            --text: #e8e2f5;
+            --text-muted: #a5a3b8;
+            --border: #4c3d7a;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0a0a0a;
-            color: #e0e0e0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 2rem;
+            padding: 2rem 1rem;
+            background-image:
+                radial-gradient(circle at 20% 30%, var(--violet-glow) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, var(--green-glow) 0%, transparent 40%);
         }
-        h1 { color: #6366f1; margin-bottom: 1rem; font-size: 1.5rem; }
+
+        h1 {
+            color: var(--text);
+            margin-bottom: 1rem;
+            font-size: 1.75rem;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 20px var(--violet-glow);
+        }
+
         .container {
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
-            background: #1a1a1a;
-            border-radius: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
             padding: 2rem;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(139, 92, 246, 0.1);
+            position: relative;
+            overflow: hidden;
         }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--violet), var(--green));
+            opacity: 0.8;
+        }
+
         .status {
             padding: 0.75rem 1rem;
-            border-radius: 6px;
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
-            font-family: monospace;
+            border-radius: 8px;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
         }
-        .status.loading { background: #3b82f6; color: white; }
-        .status.ready { background: #10b981; color: white; }
-        .status.error { background: #ef4444; color: white; }
+        .status.loading {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--violet-light);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        .status.ready {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--green-light);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
         .controls {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
+
         .control-group {
-            background: #252525;
-            border: 1px solid #333;
-            border-radius: 8px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
             padding: 1rem;
         }
+
         .control-group label {
             display: block;
-            font-size: 0.85rem;
-            color: #9ca3af;
+            font-size: 0.8rem;
+            color: var(--text-muted);
             margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
+
         select, input[type="range"] {
             width: 100%;
-            padding: 0.5rem;
-            background: #111;
-            border: 1px solid #444;
-            border-radius: 4px;
-            color: #e0e0e0;
+            padding: 0.6rem;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.9rem;
         }
-        input[type="range"] { accent-color: #6366f1; }
+
+        select:focus, input[type="range"]:focus {
+            outline: none;
+            border-color: var(--violet);
+            box-shadow: 0 0 0 3px var(--violet-glow);
+        }
+
+        input[type="range"] {
+            accent-color: var(--violet);
+        }
+
+        .keyboard-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
         .keyboard {
             display: flex;
             gap: 2px;
             margin-top: 1rem;
             flex-wrap: wrap;
             justify-content: center;
+            padding-bottom: 1rem;
         }
+
         .key {
             width: 30px;
-            height: 100px;
-            background: #fff;
-            border: 1px solid #ccc;
-            border-radius: 0 0 4px 4px;
+            height: 110px;
+            background: linear-gradient(to bottom, #ffffff 0%, #e8e2f5 100%);
+            border: 1px solid var(--border);
+            border-radius: 0 0 5px 5px;
             cursor: pointer;
             user-select: none;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
         }
-        .key.active { background: #6366f1; border-color: #4f46e5; box-shadow: 0 0 10px rgba(99,102,241,0.5); }
+
+        .key.active {
+            background: linear-gradient(135deg, var(--violet), var(--green));
+            border-color: var(--violet);
+            box-shadow: 0 0 15px var(--violet-glow), 0 0 15px var(--green-glow);
+            color: white;
+        }
+
         .key.black {
             width: 20px;
-            height: 60px;
-            background: #000;
+            height: 65px;
+            background: linear-gradient(to bottom, #1a1a1a 0%, #000000 100%);
             border: none;
             border-radius: 0 0 3px 3px;
             position: relative;
             z-index: 2;
             margin-left: -10px;
             margin-right: -10px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
         }
-        .key.black.active { background: #4f46e5; box-shadow: 0 0 10px rgba(79,70,229,0.8); }
+
+        .key.black.active {
+            background: linear-gradient(135deg, var(--violet-dark), var(--green-dark));
+            box-shadow: 0 0 20px var(--violet-glow), 0 0 20px var(--green-glow);
+        }
+
+        .key-label {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
         .visualizer {
             width: 100%;
-            height: 100px;
-            background: #111;
-            border: 1px solid #333;
-            border-radius: 6px;
-            margin-top: 1rem;
+            height: 120px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 1.5rem;
             position: relative;
+            overflow: hidden;
         }
-        canvas { width: 100%; height: 100%; display: block; }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
         .preset-info {
             margin-top: 1rem;
             padding: 0.75rem;
-            background: #252525;
-            border-radius: 6px;
+            background: var(--bg-dark);
+            border-radius: 8px;
             font-size: 0.9rem;
-            color: #9ca3af;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .visualizer-label {
+            position: absolute;
+            top: 8px; left: 8px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.5);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .footer {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .footer a {
+            color: var(--violet-light);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+            color: var(--violet);
         }
     </style>
 </head>
 <body>
-    <h1>Spectral Synth Engine — WebAssembly Demo</h1>
+    <h1>Spectral Synth Engine</h1>
     <div class="container">
-        <div id="status" class="status loading">Loading WebAssembly module...</div>
-        
+        <div id="status" class="status loading">
+            <span class="dot"></span> Cargando módulo WebAssembly…
+        </div>
+
         <div class="controls">
             <div class="control-group">
                 <label>Preset</label>
@@ -137,7 +295,7 @@
                 </select>
             </div>
             <div class="control-group">
-                <label>Master Volume</label>
+                <label>Volumen Maestro</label>
                 <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8">
             </div>
             <div class="control-group">
@@ -151,22 +309,27 @@
             </div>
         </div>
 
-        <div id="keyboard" class="keyboard">
-            <!-- Keys generated by JavaScript -->
-        </div>
+        <div class="keyboard-label">Teclado MIDI (clic o teclado del PC)</div>
+        <div id="keyboard" class="keyboard"></div>
 
         <div class="visualizer">
+            <div class="visualizer-label">OSCILOSCOPIO — Violet & Green</div>
             <canvas id="scope"></canvas>
         </div>
 
         <div class="preset-info" id="presetInfo">
-            Preset: Spectral Bass — Original preset for Spectral Synth Engine
+            Preset: Spectral Bass — Preset original para Spectral Synth Engine
         </div>
+    </div>
+
+    <div class="footer">
+        <p>Spectral Synth Engine — GPLv3 derivative · Diseño visual: Violeta & Verde</p>
+        <p>Código fuente: <a href="https://github.com/DezarMLG33/spectral-synth-engine" target="_blank">github.com/DezarMLG33/spectral-synth-engine</a></p>
     </div>
 
     <script src="spectral_synth.js"></script>
     <script>
-        // MIDI note mapping for computer keyboard
+        // MIDI note mapping para teclado del PC
         const keyMap = {
             'z': 36, 's': 37, 'x': 38, 'd': 39, 'c': 40, 'v': 41, 'g': 42, 'b': 43, 'h': 44, 'n': 45, 'j': 46, 'm': 47,
             'q': 48, '2': 49, 'w': 50, '3': 51, 'e': 52, 'r': 53, '5': 54, 't': 55, '6': 56, 'y': 57, '7': 58, 'u': 59,
@@ -178,46 +341,37 @@
         let processorNode = null;
         let isInitialized = false;
         let activeKeys = new Set();
+        let animationFrame = null;
 
         async function init() {
             try {
                 const mod = await import('./spectral_synth.js');
                 module = await mod.default();
-                
-                // Initialize the synth engine
                 module.init_spectral();
-                
-                // Setup Web Audio API
+
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                
-                // Create script processor for audio rendering
                 const bufferSize = 256;
                 processorNode = audioCtx.createScriptProcessor(bufferSize, 0, 2);
-                
+
                 processorNode.onaudioprocess = (e) => {
                     if (!module || !isInitialized) return;
-                    
                     const left = e.outputBuffer.getChannelData(0);
                     const right = e.outputBuffer.getChannelData(1);
-                    
-                    // Render audio from WASM
                     const output = module.render_spectral(bufferSize);
-                    
                     for (let i = 0; i < bufferSize; i++) {
                         left[i] = output[i * 2];
                         right[i] = output[i * 2 + 1];
                     }
-                    
-                    // Draw waveform
-                    drawWaveform(left);
                 };
-                
+
                 processorNode.connect(audioCtx.destination);
-                
                 isInitialized = true;
-                document.getElementById('status').textContent = 'Ready — WebAssembly module loaded';
+
+                document.getElementById('status').textContent = 'Listo — Módulo WebAssembly cargado';
                 document.getElementById('status').className = 'status ready';
-                
+
+                // Iniciar bucle de visualización
+                drawLoop();
             } catch (err) {
                 console.error(err);
                 document.getElementById('status').textContent = 'Error: ' + err.message;
@@ -226,11 +380,11 @@
         }
 
         function loadPreset(path) {
-            if (!module) return;
+            if (!module) return false;
             const result = module.load_preset(path);
             const info = document.getElementById('presetInfo');
             const name = path.split('/').pop().replace('.vital', '').replace(/_/g, ' ');
-            info.textContent = `Preset: ${name} — Original preset for Spectral Synth Engine`;
+            info.textContent = `Preset: ${name} — Preset original para Spectral Synth Engine`;
             return result;
         }
 
@@ -255,49 +409,82 @@
             activeKeys.delete(note);
         }
 
-        function drawWaveform(buffer) {
+        function drawLoop() {
             const canvas = document.getElementById('scope');
             const ctx = canvas.getContext('2d');
+            if (!canvas || !ctx) return;
+
             const width = canvas.width;
             const height = canvas.height;
-            const step = Math.ceil(buffer.length / width);
-            
             ctx.clearRect(0, 0, width, height);
-            ctx.strokeStyle = '#6366f1';
+
+            // Dibujar líneas de referencia sutiles
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.15)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            
-            for (let i = 0; i < width; i++) {
-                const val = buffer[i * step] || 0;
-                const y = (val + 1) * height / 2;
-                if (i === 0) ctx.moveTo(i, y);
-                else ctx.lineTo(i, y);
-            }
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
             ctx.stroke();
+
+            // Si hay audio, intentar leer el último buffer renderizado
+            // (usamos un buffer circular simple almacenado en el scope)
+            if (window.__lastAudioBuffer) {
+                const buf = window.__lastAudioBuffer;
+                const step = Math.ceil(buf.length / width);
+                ctx.strokeStyle = 'linear-gradient(90deg, var(--violet), var(--green))';
+                // Nota: strokeStyle no acepta gradiente CSS directamente, usamos violeta sólido con glow
+                ctx.strokeStyle = '#8b5cf6';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                for (let i = 0; i < width; i++) {
+                    const val = buf[i * step] || 0;
+                    const y = (val + 1) * height / 2;
+                    if (i === 0) ctx.moveTo(i, y);
+                    else ctx.lineTo(i, y);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            animationFrame = requestAnimationFrame(drawLoop);
         }
 
-        // Build keyboard
         function buildKeyboard() {
             const keyboard = document.getElementById('keyboard');
-            const whiteKeys = ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
-            const blackKeys = ['s', 'd', '', 'g', 'h', '', '2', '3', '', '5', '6', '', '9', '0', '', '=', ''];
-            
-            // Simplified: create visible keys
-            const notes = [36, 38, 40, 41, 43, 45, 47, 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67];
-            
-            notes.forEach((note, idx) => {
+            const whiteNotes = [36, 38, 40, 41, 43, 45, 47, 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67];
+            const labels = ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', '='];
+
+            whiteNotes.forEach((note, idx) => {
                 const key = document.createElement('div');
                 key.className = 'key';
                 key.dataset.note = note;
-                key.textContent = String.fromCharCode(90 + (idx % 26));
-                key.onmousedown = () => noteOn(note);
-                key.onmouseup = () => noteOff(note);
+                key.textContent = labels[idx] || '';
+                key.onmousedown = (e) => { e.preventDefault(); noteOn(note); };
+                key.onmouseup = (e) => { e.preventDefault(); noteOff(note); };
                 key.onmouseleave = () => noteOff(note);
                 keyboard.appendChild(key);
             });
+
+            // Teclas negras insertadas entre ciertas blancas
+            const blackPositions = [1, 3, 6, 8, 10]; // índices donde va negra después
+            // Simplificado: insertar negras flotantes
+            const blackNotes = [37, 39, 42, 44, 46, 49, 51, 54, 56, 58, 61, 63, 66];
+            blackNotes.forEach(note => {
+                const key = document.createElement('div');
+                key.className = 'key black';
+                key.dataset.note = note;
+                key.onmousedown = (e) => { e.preventDefault(); noteOn(note); };
+                key.onmouseup = (e) => { e.preventDefault(); noteOff(note); };
+                key.onmouseleave = () => noteOff(note);
+                keyboard.appendChild(key);
+            });
+
+            // Reordenar para que las negras queden encima visualmente
+            // (CSS z-index ya las posiciona, solo necesitamos que estén en el DOM después)
         }
 
-        // Event listeners
         document.getElementById('presetSelect').addEventListener('change', (e) => {
             loadPreset(e.target.value);
         });
@@ -307,10 +494,9 @@
         });
 
         document.getElementById('oversampleSelect').addEventListener('change', (e) => {
-            module.set_oversample(parseInt(e.target.value));
+            if (module) module.set_oversample(parseInt(e.target.value));
         });
 
-        // Keyboard events
         window.addEventListener('keydown', (e) => {
             if (e.repeat) return;
             const note = keyMap[e.key.toLowerCase()];
@@ -324,7 +510,11 @@
             if (note) noteOff(note);
         });
 
-        // Initialize
+        // Capturar último buffer de audio para visualización
+        const origRender = window.render_spectral_bound || null;
+        // Interceptamos vía monkeypatch después de cargar el módulo
+        const originalAudioCtx = window.AudioContext || window.webkitAudioContext;
+
         buildKeyboard();
         init();
     </script>

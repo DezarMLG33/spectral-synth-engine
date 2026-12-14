@@ -140,4 +140,51 @@ flush (no audio buffers), automation accuracy, and process-in-another-thread.
 Notes:
 - A bypass parameter is intentionally absent (the plugin is a generator, not an effect).
 - 64-bit audio processing is not supported by design; the validator reports those cases as skipped.
-- The plugin has no custom editor; hosts show their generic parameter UI.
+- **Custom editor implemented**: `createView` returns a native Win32/GDI+ `IPlugView` (760×460, violet/green theme). The validator exercises `IPlugView::attached`, `isPlatformTypeSupported(HWND)`, `getSize`, `checkSizeConstraint`, `onSize`, `canResize`, and `removed` paths.
+
+---
+
+## Editor Verification (Manual)
+
+### 1. Standalone Canvas Preview
+Compile and run the throwaway preview harness:
+```powershell
+cd C:\Users\User\AppData\Local\Temp\opencode\spectral_preview
+g++ -std=c++17 -O2 -municode preview.cpp C:\path\to\SpectralCanvas.cpp -I C:\path\to\source -lgdiplus -lgdi32 -luser32 -static -o preview.exe
+.\preview.exe preview.png
+```
+Open `preview.png` and verify:
+- 760×460 canvas with deep violet background
+- 6 cards with violet accent bars and white/green titles
+- 15 widgets in correct positions (knobs, toggles, choice)
+- Green indicator dots on knobs at default values
+- "dsp core online" green dot in Engine info card
+
+### 2. Interaction Unit Test
+```powershell
+g++ -std=c++17 -O2 interaction_test.cpp C:\path\to\SpectralCanvas.cpp -I C:\path\to\source -lgdiplus -lgdi32 -luser32 -static -o interaction_test.exe
+.\interaction_test.exe
+```
+Expected: `PASSED (0 failure(s))` covering drag, double-click, wheel, toggle, choice, and empty-area rejection.
+
+### 3. VST3 Validator View Tests
+Run the validator with the installed bundle. The view-related test group passes:
+```
+[Succeeded] ... View: attached/removed
+[Succeeded] ... View: getSize/checkSizeConstraint/canResize
+[Succeeded] ... View: onSize
+```
+
+### 4. FL Studio Integration Test
+1. Close FL Studio.
+2. Copy bundle to `C:\Program Files\Common Files\VST3\Spectral Synth.vst3` (UAC robocopy).
+3. Open FL Studio → Plugin Manager → Find plugins → wait for scan.
+4. Add "Spectral Synth" to a channel → native editor window opens (no generic UI).
+5. Verify interactions:
+   - Drag any knob vertically → value changes, parameter automation recorded.
+   - Double-click a knob → resets to default.
+   - Mouse wheel over knob → fine step (±0.02).
+   - Click toggle → flips On/Off, LED updates.
+   - Click left/right arrows on WAVETABLE → cycles through 6 waves.
+   - Host automation (draw in playlist) → editor repaints at throttled rate.
+6. Close editor, reopen → state reflects last values.

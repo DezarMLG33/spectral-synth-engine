@@ -40,13 +40,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] — Development (Post-v1.0)
 
 ### Added
-- None yet — v1.0 is the current stable release
+- **Native VST3 Editor**: Pure Win32/GDI+ editor view (`SpectralEditor.h/.cpp`, `SpectralCanvas.h/.cpp`) — 760×460 fixed size, violet/green theme
+  - Layout: 6 cards (Oscillator 1, Filter 1, Envelope 1, Reverb, Master, Engine info) with 15 interactive widgets
+  - Knobs: 270° arc from 135°, vertical drag, double-click reset, wheel fine-step, green indicator dot
+  - Toggles: click flips On/Off with LED indicator
+  - Wavetable choice: left/right arrow zones cycle through 6 waves (Sin, Sat Sin, Tri, Sq, Pulse, Saw)
+  - Host automation sync: parameter changes from host repaint editor (throttled 12-block); editor changes call `setParamNormalized` + `performEdit` so automation lanes record correctly
+- **GDI+ Runtime Dependency**: Added `gdiplus`, `gdi32`, `user32` to link libraries
+- **Parameter-to-Parameter Object Sync**: Audio-thread automation updates the controller-side `Parameter` objects so the editor reflects host-driven changes
 
 ### Changed
-- None
+- **SingleComponentEffect::createView override**: Returns `SpectralEditor` instance (refcount 1) instead of nullptr
+- **setParamNormalized**: Now calls base implementation to keep `Parameter` objects in sync, then updates engine and notifies editor
+- **SpectralSynth destructor**: Clears editor back-reference to prevent use-after-free
 
 ### Fixed
-- None
+- **Empty editor window in FL Studio**: `createView` now returns a valid `IPlugView` implementation
+- **GDI+ font allocation**: Fonts cached per-canvas instead of recreated each paint
+- **Double-click during drag**: Cancels the drag gesture before committing the reset value
 
 ---
 

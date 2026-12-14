@@ -79,17 +79,25 @@ smtg_add_vst3plugin(SpectralSynth
     SOURCES_LIST
         source/SpectralSynth.h
         source/SpectralSynth.cpp
+        source/SpectralCanvas.h
+        source/SpectralCanvas.cpp
+        source/SpectralEditor.h
+        source/SpectralEditor.cpp
         source/module.cpp
         ${VST3_SDK_PATH}/public.sdk/source/vst/vstsinglecomponenteffect.cpp
 )
 
 # Link against spectral_core and SDK targets
+# gdiplus/gdi32/user32 provide the native editor rendering.
 target_link_libraries(SpectralSynth PRIVATE
     spectral_core
     sdk
     sdk_common
     pluginterfaces
     base
+    gdiplus
+    gdi32
+    user32
 )
 
 # Add SDK base include directory and public.sdk/source for hosting headers

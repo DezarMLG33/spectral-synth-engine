@@ -5,11 +5,13 @@
 //==============================================================================
 
 #include "SpectralSynth.h"
+#include "SpectralEditor.h"
 #include "base/source/fstreamer.h"
 #include "base/source/fstring.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/fstrdefs.h"
 #include "pluginterfaces/base/ustring.h"
+#include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
@@ -59,6 +61,31 @@ SpectralSynth::SpectralSynth()
 
     // Initialize spectral engine (sample rate will be set in setupProcessing)
     engine_.init(44100.0f, 32);
+}
+
+//------------------------------------------------------------------------------
+// Destructor: make sure a still-open view no longer dereferences this object.
+//------------------------------------------------------------------------------
+SpectralSynth::~SpectralSynth()
+{
+    if (editor_) {
+        editor_->detachOwner();
+        editor_ = nullptr;
+    }
+}
+
+//------------------------------------------------------------------------------
+// EditController::createView
+//------------------------------------------------------------------------------
+IPlugView* PLUGIN_API SpectralSynth::createView(FIDString name)
+{
+    if (name && std::strcmp(name, ViewType::kEditor) != 0)
+        return nullptr;
+
+    // FObject starts with refCount == 1; the host releases the view.
+    auto* view = new spectral::vst3::SpectralEditor(this);
+    editor_ = view;
+    return view;
 }
 
 //------------------------------------------------------------------------------
@@ -198,6 +225,19 @@ tresult PLUGIN_API SpectralSynth::process(ProcessData& data)
                     if (paramId >= 0 && paramId < kParamCount) {
                         paramValues_[paramId] = value;
                         updateEngineParameter(paramId, value);
+
+                        // Keep the controller-side Parameter object in sync so an open
+                        // editor reflects host automation instead of a stale value.
+                        if (Parameter* parameter = parameters.getParameter(paramId))
+                            parameter->setNormalized(value);
+
+                        // Repaint at a low rate; posting from the audio thread is safe.
+                        if (editor_) {
+                            if (--editorRepaintCountdown_ <= 0) {
+                                editorRepaintCountdown_ = kEditorRepaintBlocks;
+                                editor_->invalidateFromHost();
+                            }
+                        }
                     }
                 }
             }
@@ -423,10 +463,19 @@ tresult PLUGIN_API SpectralSynth::setParamNormalized(ParamID tag, ParamValue val
     if (tag >= static_cast<ParamID>(kParamCount)) return kResultFalse;
 
     value = std::clamp(value, 0.0, 1.0);
+
+    // Keep the parameter objects owned by EditController in sync so the host
+    // sees consistent state, then mirror into our own table and the engine.
+    SingleComponentEffect::setParamNormalized(tag, value);
     paramValues_[tag] = value;
 
     if (active_) {
         updateEngineParameter(static_cast<int>(tag), value);
+    }
+
+    // Repaint the editor when the host (not the editor) changes a value.
+    if (editor_) {
+        editor_->invalidateFromHost();
     }
 
     return kResultOk;

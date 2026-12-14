@@ -10,6 +10,7 @@
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
 #include "public.sdk/source/vst/vstparameters.h"
 #include "pluginterfaces/base/ustring.h"
+#include "pluginterfaces/gui/iplugview.h"
 #include "spectral/sound_engine.h"
 #include <array>
 #include <string>
@@ -17,6 +18,12 @@
 #include <vector>
 #include <cmath>
 #include <filesystem>
+
+namespace spectral {
+namespace vst3 {
+class SpectralEditor;
+}
+} // namespace spectral
 
 namespace Steinberg {
 namespace Vst {
@@ -139,7 +146,7 @@ static constexpr ParamValue kParamDefaults[kParamCount] = {
 class SpectralSynth : public SingleComponentEffect {
 public:
     SpectralSynth();
-    ~SpectralSynth() override = default;
+    ~SpectralSynth() override;
 
     // --- IPluginBase ---
     tresult PLUGIN_API initialize(FUnknown* context) override;
@@ -161,6 +168,10 @@ public:
     // --- EditController (IEditController) ---
     tresult PLUGIN_API setComponentState(IBStream* state) override;
     // getComponentState is not in IEditController; use getState for controller state
+
+    // --- Editor view ---
+    IPlugView* PLUGIN_API createView(FIDString name) override;
+    void attachEditor(spectral::vst3::SpectralEditor* editor) { editor_ = editor; }
 
     // --- Parameter handling (IEditController) ---
     tresult PLUGIN_API setParamNormalized(ParamID tag, ParamValue value) override;
@@ -199,6 +210,13 @@ private:
 
     // For parameter automation smoothing
     std::array<float, kParamCount> smoothedValues_;
+
+    // Non-owning: the view releases itself through IPlugView::release().
+    spectral::vst3::SpectralEditor* editor_ = nullptr;
+
+    // Editorial repaint throttle for host-driven automation (audio thread only).
+    static constexpr int kEditorRepaintBlocks = 12;
+    int editorRepaintCountdown_ = kEditorRepaintBlocks;
 };
 
 }} // namespace Steinberg::Vst

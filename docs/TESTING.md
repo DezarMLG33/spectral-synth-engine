@@ -99,3 +99,45 @@ python tools/audio_compare.py spec.wav ref.wav --report diff_report.json
 1. **Sanitizers** (Linux/GCC): `-fsanitize=address,undefined` on unit tests.
 2. **Real-Time Allocator Guard**: Override `operator new` in test harness during `process()` to fail immediately on any audio-thread heap allocation.
 3. **Preset Fuzzing**: Load randomized/partial `.vital` JSON payloads to verify graceful fallback on missing keys or out-of-range values.
+
+---
+
+## VST3 Plugin Validation (SDK Validator)
+
+The built plugin bundle is validated with the official VST3 SDK validator, which exercises the
+component through a real host-like sequence (module loading, bus/parameter discovery, state
+transitions, processing at many sample rates, parameter flush, and thread safety).
+
+### Building the validator on MinGW
+
+The SDK's validator uses `wmain` on Windows, so MinGW must link it with `-municode`; otherwise the
+link fails with `undefined reference to 'WinMain'`. If `cmake --build build --target validator`
+fails, link manually from the build directory:
+
+```powershell
+& g++.exe -Wno-multichar -O3 -DNDEBUG -static -static-libgcc -static-libstdc++ `
+    -Wl,--no-undefined "@CMakeFiles\validator.Release.rsp" -municode `
+    -o bin\Release\validator.exe
+```
+
+### Running it
+
+```powershell
+.\bin\Release\validator.exe "C:\Program Files\Common Files\VST3\Spectral Synth.vst3\Contents\x86_64-win\Spectral Synth.vst3"
+```
+
+### Expected result (v1.0.0)
+
+```
+Result: 47 tests passed, 0 tests failed
+```
+
+Coverage includes: bundle structure, class scanning, bus and speaker arrangements, parameter
+discovery and text round-trip, unit/program scanning, state transitions, bus activation, suspend/
+resume, process at 22.05 kHz-1.2 MHz, variable block size, silence flags/processing, parameter
+flush (no audio buffers), automation accuracy, and process-in-another-thread.
+
+Notes:
+- A bypass parameter is intentionally absent (the plugin is a generator, not an effect).
+- 64-bit audio processing is not supported by design; the validator reports those cases as skipped.
+- The plugin has no custom editor; hosts show their generic parameter UI.

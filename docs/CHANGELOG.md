@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **VST3 Plugin**: Complete `SingleComponentEffect` wrapper (`spectral/vst3/SpectralSynth/`) with 15 automatable parameters
-- **FL Studio Integration**: Built `.vst3` bundle installs to `AppData\Image-Line\FL Studio\Plugins\VST3\`
+- **FL Studio Integration**: Bundle installs to the standard `C:\Program Files\Common Files\VST3\` scan location
 - **Parameter Automation**: Master tuning/volume, filter (type, cutoff, resonance, drive, keytrack, on/off), effects (delay, reverb, chorus, phaser, distortion, compressor mix + type)
 - **Module-Relative Resource Loading**: `getModuleDirectory()` loads `vital_parameters.json` without hardcoded paths
 - **MinGW-w64 Build Support**: Aligned alloc workaround, SDK libs linked explicitly
@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **VST3 API Compliance**: `ParamID` enum base type, `setBusArrangements` signature, `getParamNormalized` return type, `getComponentState` override removed, string handling with `UString`, `ProcessContext` member names, MIDI event fields
+- **VST3 Bundle Generation**: Configure with `Ninja Multi-Config` so the SDK populates `Contents/x86_64-win/` (single-config Ninja left the bundle empty)
+- **VST3 Runtime Dependencies**: Statically link the MinGW runtime so the DLL no longer imports `libwinpthread-1.dll` (missing on FL Studio hosts)
+- **VST3 Parameter Flush**: `process()` succeeds with no audio buffers / zero samples and supports mono output
+- **VST3 Parameter Text**: `getParamValueByString` parses the `On`/`Off` and wavetable names emitted by `getParamStringByValue`
+- **Verified**: Official VST3 SDK validator reports **47 tests passed, 0 failed** against the installed bundle
 
 ### Security
 - Path traversal guards on preset input and WAV output paths
